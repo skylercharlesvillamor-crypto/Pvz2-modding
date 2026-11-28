@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PvZ2 RTON ⇄ JSON Converter</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body class="p-4 max-w-4xl mx-auto space-y-5">
+
+  <header class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-cyan-400">🔄 RTON ⇄ JSON Converter</h1>
+      <p class="text-xs text-slate-400">Convert PvZ2 binary .rton files to .json and back directly in your browser</p>
+    </div>
+    <a href="index.html" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3.5 py-2 rounded-xl">← Home</a>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+      <div class="text-2xl">📦 → 📄</div>
+      <h2 class="text-lg font-bold text-cyan-400">RTON to JSON</h2>
+      <p class="text-xs text-slate-400">Upload an unencrypted .rton file (such as PLANTLEVELS.rton or a level file) to decode it into readable JSON.</p>
+      <label class="block text-center cursor-pointer bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs py-3 px-4 rounded-xl">
+        📂 Select .RTON File
+        <input type="file" accept=".rton" onchange="handleRtonToJson(event)" class="hidden" />
+      </label>
+    </div>
+
+    <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+      <div class="text-2xl">📄 → 📦</div>
+      <h2 class="text-lg font-bold text-emerald-400">JSON to RTON</h2>
+      <p class="text-xs text-slate-400">Upload an edited .json file from your Level Creator or PlantLevels Editor to pack it back into .rton.</p>
+      <label class="block text-center cursor-pointer bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-3 px-4 rounded-xl">
+        📂 Select .JSON File
+        <input type="file" accept=".json" onchange="handleJsonToRton(event)" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Conversion Log & Preview</span>
+      <span id="status-badge" class="text-xs font-mono text-cyan-400">Ready</span>
+    </div>
+    <pre id="log-out" class="text-xs text-emerald-400 overflow-x-auto font-mono max-h-80">Waiting for file...</pre>
+  </div>
+    <script>
+    const td = new TextDecoder('utf-8');
+    const te = new TextEncoder();
+
+    class RtonReader {
+      constructor(buf) {
+        this.u8 = new Uint8Array(buf);
+        this.dv = new DataView(buf);
+        this.pos = 0;
+        this.s0 = [];
+        this.s1 = [];
+      }
+      u8r() { return this.u8[this.pos++]; }
+      i8r() { return this.dv.getInt8(this.pos++); }
+      i16r() { const v = this.dv.getInt16(this.pos, true); this.pos += 2; return v; }
+      u16r() { const v = this.dv.getUint16(this.pos, true); this.pos += 2; return v; }
+      i32r() { const v = this.dv.getInt32(this.pos, true); this.pos += 4; return v; }
+      u32r() { const v = this.dv.getUint32(this.pos, true); this.pos += 4; return v; }
+      f32r() { const v = this.dv.getFloat32(this.pos, true); this.pos += 4; return Math.round(v * 100000) / 100000; }
+      f64r() { const v = this.dv.getFloat64(this.pos, true); this.pos += 8; return v; }
+      i64r() { const v = Number(this.dv.getBigInt64(this.pos, true)); this.pos += 8; return v; }
+      u64r() { const v = Number(this.dv.getBigUint64(this.pos, true)); this.pos += 8; return v; }
+      varInt() {
+        let res = 0, shift = 0, b;
+        do { b = this.u8r(); res |= (b & 0x7f) << shift; shift += 7; } while (b & 0x80);
+        return res >>> 0;
+      }
+      zigZag() { const n = this.varInt(); return (n >>> 1) ^ -(n & 1); }
+      str(len) { const s = td.decode(this.u8.subarray(this.pos, this.pos + len)); this.pos += len; return s; }
+      readVal(tag) {
+        if (tag === undefined) tag = this.u8r();
+        switch (tag) {
+          case 0x00: return false;
+          case 0x01: return true;
+          case 0x02: return null;
+          case 0x08: return this.i8r();
+          case 0x09: case 0x0b: case 0x11: case 0x13: case 0x21: case 0x23: case 0x27: case 0x41: case 0x43: case 0x47: return 0;
+          case 0x0a: return this.u8r();
+          case 0x10: return this.i16r();
+          case 0x12: return this.u16r();
+          case 0x20: return this.i32r();
+          case 0x22: return this.f32r();
+          case 0x24: return this.varInt();
+          case 0x25: return this.zigZag();
+          case 0x26: return this.u32r();
+          case 0x28: return this.varInt();
+          case 0x40: return this.i64r();
+          case 0x42: return this.f64r();
+          case 0x44: return this.varInt();
+          case 0x45: return this.zigZag();
+          case 0x46: return this.u64r();
+          case 0x48: return this.varInt();
+          case 0x81: return this.str(this.varInt());
+          case 0x82: { this.varInt(); return this.str(this.varInt()); }
+          case 0x83: {
+            const sub = this.u8r();
+            if (sub === 0x00) return "RTID(0)";
+            if (sub === 0x02) {
+              this.varInt(); const p1 = this.str(this.varInt());
+              const u1 = this.varInt(), u2 = this.varInt(), h = this.u32r().toString(16).padStart(8,'0');
+              return `RTID(${u2}.${u1}.${h}@${p1})`;
+            }
+            if (sub === 0x03) {
+              this.varInt(); const p1 = this.str(this.varInt());
+              this.varInt(); const p2 = this.str(this.varInt());
+              return `RTID(${p2}@${p1})`;
+            }
+            return null;
+          }
+          case 0x84: return "RTID(0)";
+          case 0x85: return this.readObj();
+          case 0x86: return this.readArr();
+          case 0x90: { const s = this.str(this.varInt()); this.s0.push(s); return s; }
+          case 0x91: return this.s0[this.varInt()];
+          case 0x92: { this.varInt(); const s = this.str(this.varInt()); this.s1.push(s); return s; }
+          case 0x93: return this.s1[this.varInt()];
+          default: throw new Error("Unsupported RTON tag: 0x" + tag.toString(16));
+        }
+      }
+      readArr() {
+        if (this.u8r() !== 0xfd) throw new Error("Expected 0xFD array start");
+        const len = this.varInt(), arr = [];
+        for (let i = 0; i < len; i++) arr.push(this.readVal());
+        if (this.u8r() !== 0xfe) throw new Error("Expected 0xFE array end");
+        return arr;
+      }
+      readObj() {
+        const obj = {};
+        while (true) {
+          const kTag = this.u8r();
+          if (kTag === 0xff) break;
+          const key = this.readVal(kTag);
+          obj[key] = this.readVal();
+        }
+        return obj;
+      }
+      decode() {
+        if (this.str(4) !== "RTON") throw new Error("Not a valid RTON file");
+        this.u32r();
+        return this.readObj();
+      }
+    }
+        function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleRtonToJson(event) {
+      const file = event.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const decoded = new RtonReader(e.target.result).decode();
+          const jsonStr = JSON.stringify(decoded, null, 2);
+          document.getElementById('status-badge').textContent = `Decoded ${file.name}`;
+          document.getElementById('log-out').textContent = jsonStr.slice(0, 4000) + (jsonStr.length > 4000 ? "\n... (truncated preview, full file downloaded)" : "");
+          const outName = file.name.replace(/\.rton$/i, '') + '.json';
+          triggerDownload(new Blob([jsonStr], { type: 'application/json' }), outName);
+        } catch (err) {
+          document.getElementById('status-badge').textContent = "Decode Error";
+          document.getElementById('log-out').textContent = "Error: " + err.message + "\n(Note: Encrypted files must be decrypted first; standard unencrypted OBB/Packages RTONs work directly.)";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function handleJsonToRton(event) {
+      const file = event.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const rtonBytes = new RtonWriter().encode(parsed);
+          document.getElementById('status-badge').textContent = `Packed ${file.name} (${rtonBytes.length} bytes)`;
+          document.getElementById('log-out').textContent = `Success! Converted "${file.name}" into binary RTON (${rtonBytes.length} bytes) with RTON header and DONE footer.`;
+          const outName = file.name.replace(/\.json$/i, '') + '.rton';
+          triggerDownload(new Blob([rtonBytes], { type: 'application/octet-stream' }), outName);
+        } catch (err) {
+          document.getElementById('status-badge').textContent = "Encode Error";
+          document.getElementById('log-out').textContent = "Error: " + err.message;
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>

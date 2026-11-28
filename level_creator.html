@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PvZ2 Ultimate Level Architect</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; }
+    .lawn-tile { aspect-ratio: 1 / 1; transition: transform 0.1s; user-select: none; }
+    .lawn-tile:active { transform: scale(0.92); }
+    .tile-light { background-color: #15803d; }
+    .tile-dark { background-color: #166534; }
+  </style>
+</head>
+<body class="p-4 max-w-5xl mx-auto space-y-5">
+
+  <header class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-emerald-400">👑 PvZ2 Ultimate Level Architect</h1>
+      <p class="text-xs text-slate-400">Every Mode, Challenge, World Gimmick, Ambush, Pre-Wave Placement & Raw Module</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="index.html" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">← Home</a>
+      <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">
+        📂 Import JSON
+        <input type="file" accept=".json" onchange="importLevelJSON(event)" class="hidden" />
+      </label>
+      <button onclick="downloadLevelJSON()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">
+        ⬇ Export Full Level
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. Core Settings & Game Mode -->
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">1. Core Settings & Game Mode</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Level Name</label>
+        <input id="l-name" type="text" value="Ultimate Custom Level" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Game Mode</label>
+        <select id="l-mode" onchange="updateJSON()" class="w-full bg-slate-950 border border-emerald-600/50 rounded-lg px-3 py-2 text-xs text-white font-semibold">
+          <option value="normal">Normal (Seed Chooser)</option>
+          <option value="preset">Locked & Loaded (Preset)</option>
+          <option value="conveyor">Conveyor-Belt</option>
+          <option value="laststand">Last Stand (Pre-Wave Setup)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Starting Sun</label>
+        <input id="l-sun" type="number" value="150" step="25" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Stage World</label>
+        <select id="l-stage" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+          <option value="EgyptStage">Ancient Egypt</option>
+          <option value="PirateStage">Pirate Seas</option>
+          <option value="WestStage">Wild West</option>
+          <option value="FutureStage">Far Future</option>
+          <option value="DarkStage">Dark Ages</option>
+          <option value="BeachStage">Big Wave Beach</option>
+          <option value="IceageStage">Frostbite Caves</option>
+          <option value="LostCityStage">Lost City</option>
+          <option value="EightiesStage">Neon Mixtape Tour</option>
+          <option value="DinoStage">Jurassic Marsh</option>
+          <option value="ModernStage">Modern Day</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs text-slate-400 mb-1">Preset / Conveyor Plants (comma IDs)</label>
+        <input id="l-plants-list" type="text" placeholder="e.g., sunflower, peashooter, wallnut, cherrybomb" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Banned Plants (comma IDs)</label>
+        <input id="l-banned" type="text" placeholder="e.g., blover, wintermelon" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">First Wave Delay (Sec)</label>
+        <input id="l-delay" type="number" value="18" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Challenge Rules & World Gimmicks -->
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">2. Challenge Objectives & World Gimmicks</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div>
+        <label class="block text-slate-400 mb-1">Max Plants Lost (-1 = Off)</label>
+        <input id="c-max-lost" type="number" value="-1" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Produce Sun Goal (0 = Off)</label>
+        <input id="c-prod-sun" type="number" value="0" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Max Sun Spend Limit (-1 = Off)</label>
+        <input id="c-max-sun" type="number" value="-1" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Pirate Planks Rows (e.g., 1,2,3)</label>
+        <input id="g-planks" type="text" placeholder="Leave blank if none" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Wild West Minecart (Col,RowStart,RowEnd)</label>
+        <input id="g-carts" type="text" placeholder="e.g., 2,0,4" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Beach Tide Starting Col (0 = Off, 1-8)</label>
+        <input id="g-tide" type="number" value="0" min="0" max="8" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+      </div>
+    </div>
+  </div>
+    <!-- 3. 5-Layer Lawn Grid -->
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">3. 5-Layer Lawn Designer (Before Wave 1)</h2>
+        <p class="text-[11px] text-slate-400">Place Pre-Wave Zombies, Initial Plants, Endangered Plants, Mold Tiles, or Grid Items</p>
+      </div>
+      <button onclick="board={};renderGrid();updateJSON();" class="bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-800">Clear Lawn</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1">1. Select Layer Type</label>
+        <select id="brush-layer" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-semibold">
+          <option value="zombie">🧟 Pre-Wave Zombie</option>
+          <option value="plant">🌱 Initial Plant</option>
+          <option value="protect">🛡️ Endangered Plant (Save Our Seeds)</option>
+          <option value="grid">🪦 Grid Item (Grave/Slider/Gold)</option>
+          <option value="mold">🟣 Mold Colony (Unplantable)</option>
+          <option value="erase">❌ Erase Everything on Tile</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1">2. Quick Preset ID</label>
+        <select onchange="document.getElementById('brush-id').value=this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white">
+          <option value="mummy">Zombie: mummy</option>
+          <option value="mummy_armor1">Zombie: mummy_armor1 (Cone)</option>
+          <option value="mummy_armor2">Zombie: mummy_armor2 (Bucket)</option>
+          <option value="gargantuar">Zombie: gargantuar</option>
+          <option value="mech_cone">Zombie: mech_cone</option>
+          <option value="sunflower">Plant: sunflower</option>
+          <option value="peashooter">Plant: peashooter</option>
+          <option value="wallnut">Plant: wallnut</option>
+          <option value="gravestone_egypt">Grid: gravestone_egypt</option>
+          <option value="gravestoneSunOnDestruction">Grid: Sun Gravestone</option>
+          <option value="goldtile">Grid: goldtile</option>
+          <option value="slider_up">Grid: slider_up</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] text-emerald-400 font-bold mb-1">3. Active Codename (Editable!)</label>
+        <input id="brush-id" type="text" value="mummy" class="w-full bg-slate-900 border border-emerald-600/50 rounded-lg px-2.5 py-2 text-white font-mono" />
+      </div>
+    </div>
+
+    <div id="lawn-grid" class="grid grid-cols-9 gap-1 bg-slate-950 p-2 rounded-xl border border-slate-700 max-w-2xl mx-auto"></div>
+  </div>
+
+  <!-- 4. Wave & Ambush Builder -->
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">4. Waves & Special Ambushes</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="custom-wave-z" type="text" value="mummy" placeholder="Zombie ID..." class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono" />
+        <button onclick="addWave()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add Wave</button>
+      </div>
+    </div>
+    <div id="waves-list" class="space-y-2.5"></div>
+  </div>
+
+  <!-- 5. Raw Module Injector -->
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
+    <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400">5. Custom Raw JSON Module Injector (Optional)</h2>
+    <p class="text-[11px] text-slate-400">Paste any extra PvZ2 JSON module object here (e.g., Zomboss, Freezing Winds, Jam Music) to merge into the level:</p>
+    <textarea id="raw-module" rows="3" placeholder='{"aliases":["CustomMod"],"objclass":"...","objdata":{}}' oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs font-mono text-purple-300"></textarea>
+  </div>
+
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+    <div class="text-xs text-slate-400 mb-2 font-mono">Live Full Level JSON Output:</div>
+    <pre id="json-out" class="text-xs text-emerald-400 overflow-x-auto font-mono"></pre>
+  </div>
+    <script>
+    let board = {};
+    let waves = [
+      { flag: false, ambush: 'none', zombies: ['mummy', 'mummy_armor1'] },
+      { flag: true, ambush: 'sandstorm', zombies: ['mummy', 'mummy_armor2', 'ra'] }
+    ];
+
+    function renderGrid() {
+      const grid = document.getElementById('lawn-grid');
+      grid.innerHTML = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 9; c++) {
+          const key = `${c},${r}`;
+          const cell = board[key] || {};
+          const tile = document.createElement('div');
+          tile.className = `lawn-tile rounded flex flex-col items-center justify-center text-[9px] leading-tight cursor-pointer p-0.5 text-center ${(r + c) % 2 === 0 ? 'tile-light' : 'tile-dark'}`;
+          
+          let tags = [];
+          if (cell.mold) tags.push('🟣MOLD');
+          if (cell.grid) tags.push(`🪦${cell.grid.slice(0,4)}`);
+          if (cell.plant) tags.push(`🌱${cell.plant.slice(0,4)}`);
+          if (cell.protect) tags.push(`🛡️${cell.protect.slice(0,4)}`);
+          if (cell.zombie) tags.push(`🧟${cell.zombie.slice(0,4)}`);
+          tile.innerHTML = tags.join('<br>');
+
+          tile.onclick = () => {
+            const layer = document.getElementById('brush-layer').value;
+            const idVal = document.getElementById('brush-id').value.trim();
+            if (layer === 'erase') {
+              delete board[key];
+            } else {
+              if (!board[key]) board[key] = {};
+              board[key][layer] = layer === 'mold' ? true : (idVal || 'mummy');
+            }
+            renderGrid();
+            updateJSON();
+          };
+          grid.appendChild(tile);
+        }
+      }
+    }
+
+    function addWave() { waves.push({ flag: false, ambush: 'none', zombies: ['mummy'] }); renderWaves(); updateJSON(); }
+    function removeWave(i) { waves.splice(i, 1); renderWaves(); updateJSON(); }
+    function toggleFlag(i) { waves[i].flag = !waves[i].flag; renderWaves(); updateJSON(); }
+    function setAmbush(i, val) { waves[i].ambush = val; updateJSON(); }
+    function addZ(i) {
+      const z = document.getElementById('custom-wave-z').value.trim() || 'mummy';
+      waves[i].zombies.push(z);
+      renderWaves();
+      updateJSON();
+    }
+
+    function renderWaves() {
+      const list = document.getElementById('waves-list');
+      list.innerHTML = '';
+      waves.forEach((w, i) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2';
+        row.innerHTML = `
+          <div class="text-xs">
+            <span class="font-bold ${w.flag ? 'text-rose-400' : 'text-emerald-400'}">Wave ${i + 1} ${w.flag ? '🚩' : ''}:</span>
+            <span class="text-slate-300 ml-1">${w.zombies.join(', ') || '(Empty)'}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select onchange="setAmbush(${i}, this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-amber-300">
+              <option value="none" ${w.ambush==='none'?'selected':''}>No Ambush</option>
+              <option value="sandstorm" ${w.ambush==='sandstorm'?'selected':''}>🌪️ Sandstorm</option>
+              <option value="raiding" ${w.ambush==='raiding'?'selected':''}>🏴‍☠️ Pirate Raid</option>
+              <option value="bots" ${w.ambush==='bots'?'selected':''}>🤖 Bot Swarm</option>
+              <option value="dino" ${w.ambush==='dino'?'selected':''}>🦖 Dino Spawn</option>
+            </select>
+            <button onclick="addZ(${i})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] px-2.5 py-1 rounded">+ Add Typed Zombie</button>
+            <button onclick="toggleFlag(${i})" class="bg-slate-800 text-[11px] px-2 py-1 rounded border border-slate-700">🚩</button>
+            <button onclick="waves[${i}].zombies=[];renderWaves();updateJSON();" class="bg-slate-800 text-[11px] px-2 py-1 rounded border border-slate-700">Clear</button>
+            <button onclick="removeWave(${i})" class="text-rose-400 text-xs px-1">🗑️</button>
+          </div>`;
+        list.appendChild(row);
+      });
+    }    function buildLevelData() {
+      const initZ = [], initP = [], initG = [], protectP = [], moldTiles = [];
+      Object.entries(board).forEach(([coord, c]) => {
+        const [GridX, GridY] = coord.split(',').map(Number);
+        if (c.zombie) initZ.push({ GridX, GridY, TypeName: c.zombie });
+        if (c.plant) initP.push({ GridX, GridY, TypeName: c.plant, Level: 1 });
+        if (c.protect) protectP.push({ GridX, GridY, TypeName: c.protect });
+        if (c.grid) initG.push({ GridX, GridY, TypeName: c.grid });
+        if (c.mold) moldTiles.push({ GridX, GridY });
+      });
+
+      const modules = [
+        "RTID(ZombiesDeadWinCon@LevelModules)",
+        "RTID(DefaultZombieWinCondition@LevelModules)",
+        "RTID(WaveManagerProps@CurrentLevel)"
+      ];
+      const objs = [];
+
+      const mode = document.getElementById('l-mode').value;
+      const pList = document.getElementById('l-plants-list').value.split(',').map(s => s.trim()).filter(Boolean);
+      const bList = document.getElementById('l-banned').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (mode === 'conveyor') {
+        modules.push("RTID(ConveyorBelt@CurrentLevel)");
+        objs.push({
+          aliases: ["ConveyorBelt"],
+          objclass: "ConveyorSeedBankProperties",
+          objdata: { InitialPlantList: (pList.length ? pList : ['peashooter']).map(p => ({ PlantType: p, Weight: 100 })) }
+        });
+      } else {
+        if (mode === 'laststand') {
+          modules.push("RTID(LastStand@CurrentLevel)");
+          objs.push({ aliases: ["LastStand"], objclass: "LastStandMinigameProperties", objdata: { StartingSun: Number(document.getElementById('l-sun').value), StartingPlantfood: 0 } });
+        }
+        if (mode === 'preset' || pList.length || bList.length) {
+          modules.push("RTID(SeedBank@CurrentLevel)");
+          const sb = { SelectionMethod: (mode === 'preset' || pList.length) ? "preset" : "chooser" };
+          if (pList.length) sb.PresetPlantList = pList.map(p => ({ PlantType: p, Level: -1 }));
+          if (bList.length) sb.PlantExcludeList = bList;
+          objs.push({ aliases: ["SeedBank"], objclass: "SeedBankProperties", objdata: sb });
+        }
+      }
+
+      if (initZ.length) { modules.push("RTID(InitialZombies@CurrentLevel)"); objs.push({ aliases: ["InitialZombies"], objclass: "InitialZombieProperties", objdata: { InitialZombiePlacements: initZ } }); }
+      if (initP.length) { modules.push("RTID(InitialPlants@CurrentLevel)"); objs.push({ aliases: ["InitialPlants"], objclass: "InitialPlantProperties", objdata: { InitialPlantPlacements: initP } }); }
+      if (initG.length) { modules.push("RTID(InitialGridItems@CurrentLevel)"); objs.push({ aliases: ["InitialGridItems"], objclass: "InitialGridItemProperties", objdata: { InitialGridItemPlacements: initG } }); }
+      if (protectP.length) { modules.push("RTID(ProtectPlants@CurrentLevel)"); objs.push({ aliases: ["ProtectPlants"], objclass: "ProtectThePlantChallengeProperties", objdata: { MustProtectCount: protectP.length, Plants: protectP } }); }
+      if (moldTiles.length) { modules.push("RTID(MoldColonies@CurrentLevel)"); objs.push({ aliases: ["MoldColonies"], objclass: "UnplantableTilesProperties", objdata: { UnplantableTiles: moldTiles } }); }
+            const maxLost = Number(document.getElementById('c-max-lost').value);
+      const prodSun = Number(document.getElementById('c-prod-sun').value);
+      const maxSun = Number(document.getElementById('c-max-sun').value);
+      const starChallenges = [];
+      if (maxLost >= 0) starChallenges.push({ objclass: "StarChallengePlantsLostProps", objdata: { MaximumPlantsLost: maxLost } });
+      if (prodSun > 0) starChallenges.push({ objclass: "StarChallengeSunProducedProps", objdata: { TargetSun: prodSun } });
+      if (maxSun >= 0) starChallenges.push({ objclass: "StarChallengeSunUsedProps", objdata: { MaximumSun: maxSun } });
+      if (starChallenges.length) {
+        modules.push("RTID(ChallengeModule@CurrentLevel)");
+        objs.push({ aliases: ["ChallengeModule"], objclass: "StarChallengeModuleProperties", objdata: { Challenges: [starChallenges.map((_, i) => `RTID(Chal${i}@CurrentLevel)`)] } });
+        starChallenges.forEach((sc, i) => objs.push({ aliases: [`Chal${i}`], ...sc }));
+      }
+
+      const planks = document.getElementById('g-planks').value.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n) && s !== '');
+      if (planks.length) { modules.push("RTID(PiratePlanks@CurrentLevel)"); objs.push({ aliases: ["PiratePlanks"], objclass: "PiratePlankProperties", objdata: { PlankRows: planks } }); }
+      const cartParts = document.getElementById('g-carts').value.split(',').map(s => Number(s.trim()));
+      if (cartParts.length === 3 && cartParts.every(n => !isNaN(n))) {
+        modules.push("RTID(Railcarts@CurrentLevel)");
+        objs.push({ aliases: ["Railcarts"], objclass: "RailcartProperties", objdata: { RailcartType: "railcart_cowboy", Railcarts: [{ Column: cartParts[0], Row: cartParts[1] }], Rails: [{ Column: cartParts[0], RowStart: cartParts[1], RowEnd: cartParts[2] }] } });
+      }
+      const tideCol = Number(document.getElementById('g-tide').value);
+      if (tideCol > 0) { modules.push("RTID(TideProps@CurrentLevel)"); objs.push({ aliases: ["TideProps"], objclass: "TideProperties", objdata: { StartingWaveLocation: tideCol } }); }
+
+      const waveRefs = [];
+      const waveObjs = [];
+      waves.forEach((w, i) => {
+        const wEvents = [`RTID(Wave${i + 1}@CurrentLevel)`];
+        waveObjs.push({
+          aliases: [`Wave${i + 1}`],
+          objclass: "SpawnZombiesJitteredWaveActionProps",
+          objdata: { Zombies: w.zombies.map(z => ({ Type: `RTID(${z}@ZombieTypes)` })) }
+        });
+        if (w.ambush !== 'none') {
+          const ambAlias = `Ambush${i + 1}`;
+          wEvents.push(`RTID(${ambAlias}@CurrentLevel)`);
+          if (w.ambush === 'sandstorm') waveObjs.push({ aliases: [ambAlias], objclass: "StormZombieSpawnerProps", objdata: { ColumnStart: 4, ColumnEnd: 7, GroupSize: 3, TimeBetweenGroups: 1, Zombies: [{ Type: "RTID(mummy@ZombieTypes)" }] } });
+          if (w.ambush === 'raiding') waveObjs.push({ aliases: [ambAlias], objclass: "RaidingPartyZombieSpawnerProps", objdata: { GroupSize: 4, SwashbucklerCount: 4, TimeBetweenGroups: 1 } });
+          if (w.ambush === 'bots') waveObjs.push({ aliases: [ambAlias], objclass: "SpiderRainZombieSpawnerProps", objdata: { ColumnStart: 4, ColumnEnd: 8, GroupSize: 4, SpiderCount: 4, ZombieFallTime: 1.5 } });
+          if (w.ambush === 'dino') waveObjs.push({ aliases: [ambAlias], objclass: "DinoWaveActionProps", objdata: { DinoRow: 2, DinoType: "raptor" } });
+        }
+        waveRefs.push(wEvents);
+      });
+
+      const rawText = document.getElementById('raw-module').value.trim();
+      if (rawText) {
+        try {
+          const customObj = JSON.parse(rawText);
+          if (customObj.aliases && customObj.aliases[0]) modules.push(`RTID(${customObj.aliases[0]}@CurrentLevel)`);
+          objs.push(customObj);
+        } catch (e) {}
+      }
+
+      return {
+        version: 1,
+        objects: [
+          {
+            objclass: "LevelDefinition",
+            objdata: {
+              Name: document.getElementById('l-name').value || "Custom Level",
+              StartingSun: Number(document.getElementById('l-sun').value),
+              StageModule: `RTID(${document.getElementById('l-stage').value}@LevelModules)`,
+              Modules: modules
+            }
+          },
+          ...objs,
+          {
+            aliases: ["WaveManagerProps"],
+            objclass: "WaveManagerProperties",
+            objdata: { FlagWaveInterval: 10, WaveCount: waves.length, FirstWaveDelay: Number(document.getElementById('l-delay').value), Waves: waveRefs }
+          },
+          ...waveObjs
+        ]
+      };
+    }
+
+    function updateJSON() { document.getElementById('json-out').textContent = JSON.stringify(buildLevelData(), null, 2); }
+
+    function importLevelJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.objects)) return alert("Invalid Level JSON.");
+          board = {};
+          const def = parsed.objects.find(o => o.objclass === "LevelDefinition")?.objdata;
+          if (def) {
+            if (def.Name) document.getElementById('l-name').value = def.Name;
+            if (def.StartingSun !== undefined) document.getElementById('l-sun').value = def.StartingSun;
+          }
+          parsed.objects.find(o => o.objclass === "InitialZombieProperties")?.objdata?.InitialZombiePlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), zombie: p.TypeName }; });
+          parsed.objects.find(o => o.objclass === "InitialPlantProperties")?.objdata?.InitialPlantPlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), plant: p.TypeName }; });
+          parsed.objects.find(o => o.objclass === "InitialGridItemProperties")?.objdata?.InitialGridItemPlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), grid: p.TypeName }; });
+          parsed.objects.find(o => o.objclass === "ProtectThePlantChallengeProperties")?.objdata?.Plants?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), protect: p.TypeName }; });
+          parsed.objects.find(o => o.objclass === "UnplantableTilesProperties")?.objdata?.UnplantableTiles?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), mold: true }; });
+          renderGrid();
+          updateJSON();
+          alert("Level imported!");
+        } catch (err) { alert("Error parsing JSON."); }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadLevelJSON() {
+      const name = (document.getElementById('l-name').value || 'custom_level').toLowerCase().replace(/\s+/g, '_');
+      const blob = new Blob([JSON.stringify(buildLevelData(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${name}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderGrid();
+    renderWaves();
+    updateJSON();
+  </script>
+</body>
+</html>
+
+    

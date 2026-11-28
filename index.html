@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PvZ2 Modding Studio — Free Web Tools</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body class="p-4 max-w-5xl mx-auto space-y-6">
+
+  <!-- Hero Header -->
+  <header class="text-center py-6 border-b border-slate-800 space-y-2">
+    <div class="inline-block bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">
+      100% Free • No Subscriptions • Client-Side
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+      🌻 PvZ2 Modding Studio
+    </h1>
+    <p class="text-sm text-slate-400 max-w-xl mx-auto">
+      Create custom levels, place pre-wave zombies, bulk-modify plant upgrade tables, and convert RTON ⇄ JSON directly in your browser.
+    </p>
+  </header>
+
+  <!-- Main Tool Cards (3-Column Grid) -->
+  <main class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+    <!-- Card 1: Complete Level Studio -->
+    <a href="level_creator.html" class="group bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 flex flex-col justify-between transition">
+      <div class="space-y-2">
+        <div class="text-3xl">🧟</div>
+        <h2 class="text-xl font-bold text-emerald-400 group-hover:text-emerald-300">Complete Level Studio</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Design 9×5 lawn layouts with pre-wave zombies, initial plants, grid items, banned/preset seed banks, challenges, and custom waves.
+        </p>
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-800 text-xs font-bold text-emerald-400 flex items-center justify-between">
+        <span>Open Level Creator</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- Card 2: PlantLevels.json Editor -->
+    <a href="plant_levels_editor.html" class="group bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between transition">
+      <div class="space-y-2">
+        <div class="text-3xl">📈</div>
+        <h2 class="text-xl font-bold text-amber-400 group-hover:text-amber-300">PlantLevels.json Editor</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Edit Level 1–20 upgrade arrays for any plant, or unlock Max Level stats at Level 1 across every plant in the game simultaneously.
+        </p>
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-800 text-xs font-bold text-amber-400 flex items-center justify-between">
+        <span>Open Levels Editor</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- Card 3: RTON ⇄ JSON Converter -->
+    <a href="converter.html" class="group bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-6 flex flex-col justify-between transition">
+      <div class="space-y-2">
+        <div class="text-3xl">🔄</div>
+        <h2 class="text-xl font-bold text-cyan-400 group-hover:text-cyan-300">RTON ⇄ JSON Converter</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Decode unencrypted .rton files into readable .json and pack your custom levels or plant tables back into .rton format.
+        </p>
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-800 text-xs font-bold text-cyan-400 flex items-center justify-between">
+        <span>Open Converter</span>
+        <span>→</span>
+      </div>
+    </a>
+
+  </main>
+
+  <!-- Quick Tap-to-Copy Codename Reference -->
+  <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+    <div class="flex justify-between items-center">
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">📋 Quick Codename Reference (Tap to Copy)</h3>
+      <span id="copy-toast" class="text-xs text-emerald-400 font-semibold hidden">Copied!</span>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-mono">
+      <button onclick="copyID('sunflower')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">sunflower</button>
+      <button onclick="copyID('peashooter')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">peashooter</button>
+      <button onclick="copyID('wallnut')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">wallnut</button>
+      <button onclick="copyID('wintermelon')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">wintermelon</button>
+      <button onclick="copyID('mummy')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">mummy</button>
+      <button onclick="copyID('mummy_armor1')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">mummy_armor1</button>
+      <button onclick="copyID('gargantuar')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">gargantuar</button>
+      <button onclick="copyID('gravestone_egypt')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">gravestone_egypt</button>
+      <button onclick="copyID('goldtile')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">goldtile</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-[11px] text-slate-500 pb-4">
+    Unofficial fan modding tool. Not affiliated with EA or PopCap. All file processing runs locally in your browser.
+  </footer>
+
+  <script>
+    function copyID(text) {
+      navigator.clipboard.writeText(text);
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = `Copied "${text}"!`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1500);
+    }
+  </script>
+</body>
+</html>

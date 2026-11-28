@@ -3,59 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PvZ2 Ultimate Level Architect</title>
+  <title>PvZ2 Pro Level Architect (.RTON)</title>
   <script src="https://tailwindcss.com"></script>
   <style>
     body { background-color: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; }
-    .lawn-tile { aspect-ratio: 1 / 1; transition: transform 0.1s; user-select: none; }
+    .lawn-tile { height: 42px; transition: transform 0.1s; user-select: none; }
     .lawn-tile:active { transform: scale(0.92); }
     .tile-light { background-color: #15803d; }
     .tile-dark { background-color: #166534; }
   </style>
 </head>
-<body class="p-4 max-w-5xl mx-auto space-y-5">
+<body class="p-3 sm:p-4 max-w-4xl mx-auto space-y-4">
 
-  <header class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
+  <header class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
     <div>
-      <h1 class="text-2xl font-bold text-emerald-400">👑 PvZ2 Ultimate Level Architect</h1>
-      <p class="text-xs text-slate-400">Every Mode, Challenge, World Gimmick, Ambush, Pre-Wave Placement & Raw Module</p>
+      <h1 class="text-xl sm:text-2xl font-bold text-emerald-400">👑 PvZ2 Pro Level Architect</h1>
+      <p class="text-xs text-slate-400">Win Rewards, Winds, Jams, Power Tiles, Pre-Wave Spawns & .RTON Export</p>
     </div>
-    <div class="flex flex-wrap gap-2">
-      <a href="index.html" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">← Home</a>
-      <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">
-        📂 Import JSON
-        <input type="file" accept=".json" onchange="importLevelJSON(event)" class="hidden" />
+    <div class="flex flex-wrap gap-1.5">
+      <a href="index.html" class="bg-slate-800 border border-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">← Home</a>
+      <label class="cursor-pointer bg-slate-800 border border-amber-500/50 text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl">
+        📂 Import .RTON/.JSON
+        <input type="file" accept=".rton,.json" onchange="importLevelFile(event)" class="hidden" />
       </label>
-      <button onclick="downloadLevelJSON()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">
-        ⬇ Export Full Level
+      <button onclick="downloadLevel('rton')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">
+        ⬇ Export .RTON
+      </button>
+      <button onclick="downloadLevel('json')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs px-3 py-2 rounded-xl">
+        .JSON
       </button>
     </div>
   </header>
 
-  <!-- 1. Core Settings & Game Mode -->
-  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
-    <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">1. Core Settings & Game Mode</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">1. Core Settings & Tap-to-Select Plants</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Level Name</label>
-        <input id="l-name" type="text" value="Ultimate Custom Level" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <label class="block text-slate-400 mb-1">Level Name</label>
+        <input id="l-name" type="text" value="Custom Level 1" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Game Mode</label>
-        <select id="l-mode" onchange="updateJSON()" class="w-full bg-slate-950 border border-emerald-600/50 rounded-lg px-3 py-2 text-xs text-white font-semibold">
-          <option value="normal">Normal (Seed Chooser)</option>
-          <option value="preset">Locked & Loaded (Preset)</option>
+        <label class="block text-slate-400 mb-1">Game Mode</label>
+        <select id="l-mode" onchange="updateJSON()" class="w-full bg-slate-950 border border-emerald-600/50 rounded-lg px-2.5 py-1.5 text-white font-semibold">
+          <option value="normal">Normal (Chooser)</option>
+          <option value="preset">Locked & Loaded</option>
           <option value="conveyor">Conveyor-Belt</option>
-          <option value="laststand">Last Stand (Pre-Wave Setup)</option>
+          <option value="laststand">Last Stand</option>
         </select>
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Starting Sun</label>
-        <input id="l-sun" type="number" value="150" step="25" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <label class="block text-slate-400 mb-1">Starting Sun</label>
+        <input id="l-sun" type="number" value="150" step="25" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Stage World</label>
-        <select id="l-stage" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+        <label class="block text-slate-400 mb-1">Stage World</label>
+        <select id="l-stage" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
           <option value="EgyptStage">Ancient Egypt</option>
           <option value="PirateStage">Pirate Seas</option>
           <option value="WestStage">Wild West</option>
@@ -64,133 +66,219 @@
           <option value="BeachStage">Big Wave Beach</option>
           <option value="IceageStage">Frostbite Caves</option>
           <option value="LostCityStage">Lost City</option>
-          <option value="EightiesStage">Neon Mixtape Tour</option>
+          <option value="EightiesStage">Neon Mixtape</option>
           <option value="DinoStage">Jurassic Marsh</option>
           <option value="ModernStage">Modern Day</option>
         </select>
       </div>
-      <div class="sm:col-span-2">
-        <label class="block text-xs text-slate-400 mb-1">Preset / Conveyor Plants (comma IDs)</label>
-        <input id="l-plants-list" type="text" placeholder="e.g., sunflower, peashooter, wallnut, cherrybomb" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Banned Plants (comma IDs)</label>
-        <input id="l-banned" type="text" placeholder="e.g., blover, wintermelon" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">First Wave Delay (Sec)</label>
-        <input id="l-delay" type="number" value="18" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. Challenge Rules & World Gimmicks -->
-  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
-    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">2. Challenge Objectives & World Gimmicks</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <div>
-        <label class="block text-slate-400 mb-1">Max Plants Lost (-1 = Off)</label>
-        <input id="c-max-lost" type="number" value="-1" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Produce Sun Goal (0 = Off)</label>
-        <input id="c-prod-sun" type="number" value="0" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Max Sun Spend Limit (-1 = Off)</label>
-        <input id="c-max-sun" type="number" value="-1" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Pirate Planks Rows (e.g., 1,2,3)</label>
-        <input id="g-planks" type="text" placeholder="Leave blank if none" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Wild West Minecart (Col,RowStart,RowEnd)</label>
-        <input id="g-carts" type="text" placeholder="e.g., 2,0,4" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Beach Tide Starting Col (0 = Off, 1-8)</label>
-        <input id="g-tide" type="number" value="0" min="0" max="8" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-      </div>
-    </div>
-  </div>
-    <!-- 3. 5-Layer Lawn Grid -->
-  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
-    <div class="flex flex-wrap justify-between items-center gap-2">
-      <div>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">3. 5-Layer Lawn Designer (Before Wave 1)</h2>
-        <p class="text-[11px] text-slate-400">Place Pre-Wave Zombies, Initial Plants, Endangered Plants, Mold Tiles, or Grid Items</p>
-      </div>
-      <button onclick="board={};renderGrid();updateJSON();" class="bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-800">Clear Lawn</button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button id="pick-preset" onclick="setPickTarget('preset')" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white">✅ Preset/Conveyor</button>
+          <button id="pick-banned" onclick="setPickTarget('banned')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300">🚫 Ban Plant</button>
+          <button id="pick-reward" onclick="setPickTarget('reward')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300">🎁 Win Reward</button>
+        </div>
+        <div class="flex gap-1">
+          <input id="custom-plant-inp" type="text" placeholder="Custom ID..." class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono" />
+          <button onclick="addCustomPlant()" class="bg-slate-800 px-2.5 py-1 rounded border border-slate-600">+ Add</button>
+        </div>
+      </div>
+      <div id="plant-roster" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
+        <div>
+          <span class="text-emerald-400 font-semibold">Preset/Conveyor:</span>
+          <div id="preset-chips" class="flex flex-wrap gap-1 mt-1 text-slate-500">None</div>
+        </div>
+        <div>
+          <span class="text-rose-400 font-semibold">Banned Plants:</span>
+          <div id="banned-chips" class="flex flex-wrap gap-1 mt-1 text-slate-500">None</div>
+        </div>
+        <div>
+          <span class="text-amber-400 font-semibold">Win Reward Plant:</span>
+          <div id="reward-chip" class="flex flex-wrap gap-1 mt-1 text-slate-500">None</div>
+        </div>
+      </div>
+    </div>
+  </d  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">2. Advanced Rules, Environment & World Gimmicks</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      <div><label class="block text-slate-400 mb-1">Wave 1 Delay (s)</label><input id="l-delay" type="number" value="18" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Starting Plant Food</label><input id="l-pf" type="number" value="0" min="0" max="5" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
       <div>
-        <label class="block text-[11px] text-slate-400 mb-1">1. Select Layer Type</label>
-        <select id="brush-layer" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-semibold">
-          <option value="zombie">🧟 Pre-Wave Zombie</option>
-          <option value="plant">🌱 Initial Plant</option>
-          <option value="protect">🛡️ Endangered Plant (Save Our Seeds)</option>
-          <option value="grid">🪦 Grid Item (Grave/Slider/Gold)</option>
-          <option value="mold">🟣 Mold Colony (Unplantable)</option>
-          <option value="erase">❌ Erase Everything on Tile</option>
+        <label class="block text-slate-400 mb-1">Lawn Mowers</label>
+        <select id="l-mowers" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+          <option value="on">Enabled (Stage Default)</option>
+          <option value="off">Disabled (No Mowers)</option>
         </select>
       </div>
       <div>
-        <label class="block text-[11px] text-slate-400 mb-1">2. Quick Preset ID</label>
-        <select onchange="document.getElementById('brush-id').value=this.value" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white">
-          <option value="mummy">Zombie: mummy</option>
-          <option value="mummy_armor1">Zombie: mummy_armor1 (Cone)</option>
-          <option value="mummy_armor2">Zombie: mummy_armor2 (Bucket)</option>
-          <option value="gargantuar">Zombie: gargantuar</option>
-          <option value="mech_cone">Zombie: mech_cone</option>
-          <option value="sunflower">Plant: sunflower</option>
-          <option value="peashooter">Plant: peashooter</option>
-          <option value="wallnut">Plant: wallnut</option>
-          <option value="gravestone_egypt">Grid: gravestone_egypt</option>
-          <option value="gravestoneSunOnDestruction">Grid: Sun Gravestone</option>
-          <option value="goldtile">Grid: goldtile</option>
-          <option value="slider_up">Grid: slider_up</option>
+        <label class="block text-slate-400 mb-1">Sky Sun Drops</label>
+        <select id="l-skysun" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+          <option value="on">Normal Sun Drops</option>
+          <option value="off">Disabled (No Sky Sun)</option>
         </select>
       </div>
+      <div><label class="block text-slate-400 mb-1">Max Plants Lost (-1=Off)</label><input id="c-max-lost" type="number" value="-1" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Produce Sun (0=Off)</label><input id="c-prod-sun" type="number" value="0" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Max Sun Spend (-1=Off)</label><input id="c-max-sun" type="number" value="-1" step="100" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
       <div>
-        <label class="block text-[11px] text-emerald-400 font-bold mb-1">3. Active Codename (Editable!)</label>
-        <input id="brush-id" type="text" value="mummy" class="w-full bg-slate-900 border border-emerald-600/50 rounded-lg px-2.5 py-2 text-white font-mono" />
+        <label class="block text-slate-400 mb-1">Neon Mixtape Jam</label>
+        <select id="g-jam" onchange="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+          <option value="none">None</option>
+          <option value="punk">Punk</option>
+          <option value="pop">Pop</option>
+          <option value="rap">Rap</option>
+          <option value="eightbit">8-Bit</option>
+          <option value="ballad">Ballad</option>
+        </select>
       </div>
+      <div><label class="block text-slate-400 mb-1">Pirate Planks (e.g. 1,2,3)</label><input id="g-planks" type="text" placeholder="Blank=none" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Minecart (Col,Start,End)</label><input id="g-carts" type="text" placeholder="e.g. 2,0,4" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Beach Tide Col (0-8)</label><input id="g-tide" type="number" value="0" min="0" max="8" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
+      <div><label class="block text-slate-400 mb-1">Freezing Wind Row (-1=Off)</label><input id="g-wind" type="number" value="-1" min="-1" max="4" oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white" /></div>
     </div>
-
-    <div id="lawn-grid" class="grid grid-cols-9 gap-1 bg-slate-950 p-2 rounded-xl border border-slate-700 max-w-2xl mx-auto"></div>
   </div>
 
-  <!-- 4. Wave & Ambush Builder -->
-  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4">
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
     <div class="flex flex-wrap justify-between items-center gap-2">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">4. Waves & Special Ambushes</h2>
-      <div class="flex flex-wrap items-center gap-2">
-        <input id="custom-wave-z" type="text" value="mummy" placeholder="Zombie ID..." class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono" />
-        <button onclick="addWave()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add Wave</button>
-      </div>
+      <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">3. Tap Brush → Tap Lawn Tile</h2>
+      <button onclick="board={};renderGrid();updateJSON();" class="bg-rose-950 text-rose-200 text-xs px-3 py-1 rounded-lg border border-rose-800">Clear Lawn</button>
     </div>
-    <div id="waves-list" class="space-y-2.5"></div>
+
+    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setBrush('zombie','mummy')" class="px-2 py-1.5 rounded bg-rose-950 border border-rose-700 text-rose-200">🧟 mummy</button>
+        <button onclick="setBrush('zombie','mummy_armor1')" class="px-2 py-1.5 rounded bg-rose-950 border border-rose-700 text-rose-200">🧟 cone</button>
+        <button onclick="setBrush('zombie','mummy_armor2')" class="px-2 py-1.5 rounded bg-rose-950 border border-rose-700 text-rose-200">🧟 bucket</button>
+        <button onclick="setBrush('zombie','gargantuar')" class="px-2 py-1.5 rounded bg-rose-950 border border-rose-700 text-rose-200">🧟 garg</button>
+        <button onclick="setBrush('plant','sunflower')" class="px-2 py-1.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200">🌱 sunflower</button>
+        <button onclick="setBrush('plant','peashooter')" class="px-2 py-1.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200">🌱 peashooter</button>
+        <button onclick="setBrush('plant','wallnut')" class="px-2 py-1.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200">🌱 wallnut</button>
+        <button onclick="setBrush('protect','sunflower')" class="px-2 py-1.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-200">🛡️ protect_sun</button>
+        <button onclick="setBrush('grid','gravestone_egypt')" class="px-2 py-1.5 rounded bg-amber-950 border border-amber-700 text-amber-200">🪦 grave</button>
+        <button onclick="setBrush('grid','gravestoneSunOnDestruction')" class="px-2 py-1.5 rounded bg-amber-950 border border-amber-700 text-amber-200">☀️ sun_grave</button>
+        <button onclick="setBrush('grid','goldtile')" class="px-2 py-1.5 rounded bg-amber-950 border border-amber-700 text-amber-200">🟨 goldtile</button>
+        <button onclick="setBrush('grid','powertile_alpha')" class="px-2 py-1.5 rounded bg-red-950 border border-red-600 text-red-200">🟥 pwr_alpha</button>
+        <button onclick="setBrush('grid','powertile_beta')" class="px-2 py-1.5 rounded bg-blue-950 border border-blue-600 text-blue-200">🟦 pwr_beta</button>
+        <button onclick="setBrush('mold','true')" class="px-2 py-1.5 rounded bg-purple-950 border border-purple-700 text-purple-200">🟣 mold</button>
+        <button onclick="setBrush('erase','erase')" class="px-2 py-1.5 rounded bg-slate-800 border border-slate-600 text-slate-200">❌ erase</button>
+      </div>
+      <div class="text-[11px] text-slate-400">Active Brush: <span id="brush-status" class="font-bold text-emerald-400">ZOMBIE → mummy</span></div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <div id="lawn-grid" class="grid grid-cols-9 gap-1 bg-slate-950 p-2 rounded-xl border border-slate-700 w-full max-w-md mx-auto"></div>
+    </div>
   </div>
 
-  <!-- 5. Raw Module Injector -->
-  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
-    <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400">5. Custom Raw JSON Module Injector (Optional)</h2>
-    <p class="text-[11px] text-slate-400">Paste any extra PvZ2 JSON module object here (e.g., Zomboss, Freezing Winds, Jam Music) to merge into the level:</p>
-    <textarea id="raw-module" rows="3" placeholder='{"aliases":["CustomMod"],"objclass":"...","objdata":{}}' oninput="updateJSON()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs font-mono text-purple-300"></textarea>
+  <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">4. Waves (Tap Zombie Chip → Tap "+ Add" on Wave)</h2>
+      <button onclick="addWave()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ New Wave</button>
+    </div>
+    <div id="wave-zombie-chips" class="flex flex-wrap gap-1.5 bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
+    <div id="waves-list" class="space-y-2"></div>
   </div>
 
   <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
-    <div class="text-xs text-slate-400 mb-2 font-mono">Live Full Level JSON Output:</div>
-    <pre id="json-out" class="text-xs text-emerald-400 overflow-x-auto font-mono"></pre>
+    <div class="text-xs text-slate-400 mb-1 font-mono">Live Level JSON Preview:</div>
+    <pre id="json-out" class="text-xs text-emerald-400 overflow-x-auto font-mono max-h-52"></pre>
   </div>
-    <script>
+  <script>
+    const td = new TextDecoder('utf-8');
+    const te = new TextEncoder();
+
+    const plantList = [
+      'sunflower','peashooter','wallnut','potatomine','cabbagepult','bloomerang','iceberglettuce',
+      'gravebuster','bonkchoy','repeater','twinsunflower','kernelpult','snapdragon','spikeweed',
+      'springbean','coconutcannon','threepeater','squash','jalapeno','splitpea','chilipepper',
+      'lightningreed','tallnut','peapod','melonpult','wintermelon','laserbean','blover','citron',
+      'empeach','infi_nut','magnolia','tileturnip','sunshroom','puffshroom','fumeshroom','cherrybomb'
+    ];
+    const zombieList = [
+      'mummy','mummy_armor1','mummy_armor2','ra','explorer','swashbuckler','barrelroller',
+      'prospector','chicken_farmer','mech_cone','dark_wizard','gargantuar'
+    ];
+
+    let pickTarget = 'preset';
+    let presetPlants = [];
+    let bannedPlants = [];
+    let rewardPlant = '';
+    let activeLayer = 'zombie';
+    let activeBrushId = 'mummy';
+    let selectedWaveZombie = 'mummy';
     let board = {};
     let waves = [
       { flag: false, ambush: 'none', zombies: ['mummy', 'mummy_armor1'] },
       { flag: true, ambush: 'sandstorm', zombies: ['mummy', 'mummy_armor2', 'ra'] }
     ];
+
+    function setPickTarget(t) {
+      pickTarget = t;
+      document.getElementById('pick-preset').className = t === 'preset' ? 'px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300';
+      document.getElementById('pick-banned').className = t === 'banned' ? 'px-3 py-1.5 rounded-lg font-bold bg-rose-600 text-white' : 'px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300';
+      document.getElementById('pick-reward').className = t === 'reward' ? 'px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950' : 'px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300';
+    }
+
+    function togglePlant(id) {
+      if (pickTarget === 'reward') {
+        rewardPlant = (rewardPlant === id) ? '' : id;
+        renderPlants();
+        updateJSON();
+        return;
+      }
+      const arr = pickTarget === 'preset' ? presetPlants : bannedPlants;
+      const idx = arr.indexOf(id);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(id);
+      renderPlants();
+      updateJSON();
+    }
+
+    function addCustomPlant() {
+      const inp = document.getElementById('custom-plant-inp');
+      const v = inp.value.trim().toLowerCase();
+      if (!v) return;
+      if (!plantList.includes(v)) plantList.unshift(v);
+      togglePlant(v);
+      inp.value = '';
+    }
+
+    function renderPlants() {
+      const box = document.getElementById('plant-roster');
+      box.innerHTML = '';
+      plantList.forEach(p => {
+        const isP = presetPlants.includes(p), isB = bannedPlants.includes(p), isR = (rewardPlant === p);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = p;
+        btn.className = `px-2 py-1 rounded text-[11px] font-mono border ${
+          isR ? 'bg-amber-500/30 border-amber-400 text-amber-200 font-bold' :
+          isP ? 'bg-emerald-600/30 border-emerald-500 text-emerald-200 font-bold' :
+          isB ? 'bg-rose-600/30 border-rose-500 text-rose-200 font-bold' :
+          'bg-slate-900 border-slate-700 text-slate-300'
+        }`;
+        btn.onclick = () => togglePlant(p);
+        box.appendChild(btn);
+      });
+      document.getElementById('preset-chips').innerHTML = presetPlants.length
+        ? presetPlants.map(p => `<span onclick="presetPlants=presetPlants.filter(x=>x!=='${p}');renderPlants();updateJSON();" class="cursor-pointer bg-emerald-950 border border-emerald-700 text-emerald-300 px-2 py-0.5 rounded font-mono text-[11px]">${p} ×</span>`).join('')
+        : 'None';
+      document.getElementById('banned-chips').innerHTML = bannedPlants.length
+        ? bannedPlants.map(p => `<span onclick="bannedPlants=bannedPlants.filter(x=>x!=='${p}');renderPlants();updateJSON();" class="cursor-pointer bg-rose-950 border border-rose-700 text-rose-300 px-2 py-0.5 rounded font-mono text-[11px]">${p} ×</span>`).join('')
+        : 'None';
+      document.getElementById('reward-chip').innerHTML = rewardPlant
+        ? `<span onclick="rewardPlant='';renderPlants();updateJSON();" class="cursor-pointer bg-amber-950 border border-amber-600 text-amber-300 px-2 py-0.5 rounded font-mono text-[11px]">${rewardPlant} ×</span>`
+        : 'None';
+    }
+
+    function setBrush(layer, id) {
+      activeLayer = layer;
+      activeBrushId = id;
+      document.getElementById('brush-status').textContent = layer === 'erase' ? '❌ ERASE TILE' : `${layer.toUpperCase()} → ${id}`;
+    }
 
     function renderGrid() {
       const grid = document.getElementById('lawn-grid');
@@ -200,24 +288,19 @@
           const key = `${c},${r}`;
           const cell = board[key] || {};
           const tile = document.createElement('div');
-          tile.className = `lawn-tile rounded flex flex-col items-center justify-center text-[9px] leading-tight cursor-pointer p-0.5 text-center ${(r + c) % 2 === 0 ? 'tile-light' : 'tile-dark'}`;
-          
+          tile.className = `lawn-tile rounded flex flex-col items-center justify-center text-[9px] leading-none cursor-pointer p-0.5 text-center overflow-hidden ${(r + c) % 2 === 0 ? 'tile-light' : 'tile-dark'}`;
           let tags = [];
-          if (cell.mold) tags.push('🟣MOLD');
-          if (cell.grid) tags.push(`🪦${cell.grid.slice(0,4)}`);
-          if (cell.plant) tags.push(`🌱${cell.plant.slice(0,4)}`);
-          if (cell.protect) tags.push(`🛡️${cell.protect.slice(0,4)}`);
-          if (cell.zombie) tags.push(`🧟${cell.zombie.slice(0,4)}`);
+          if (cell.mold) tags.push('🟣');
+          if (cell.grid) tags.push(`🪦${cell.grid.slice(0,3)}`);
+          if (cell.plant) tags.push(`🌱${cell.plant.slice(0,3)}`);
+          if (cell.protect) tags.push(`🛡️${cell.protect.slice(0,3)}`);
+          if (cell.zombie) tags.push(`🧟${cell.zombie.slice(0,3)}`);
           tile.innerHTML = tags.join('<br>');
-
           tile.onclick = () => {
-            const layer = document.getElementById('brush-layer').value;
-            const idVal = document.getElementById('brush-id').value.trim();
-            if (layer === 'erase') {
-              delete board[key];
-            } else {
+            if (activeLayer === 'erase') delete board[key];
+            else {
               if (!board[key]) board[key] = {};
-              board[key][layer] = layer === 'mold' ? true : (idVal || 'mummy');
+              board[key][activeLayer] = activeLayer === 'mold' ? true : activeBrushId;
             }
             renderGrid();
             updateJSON();
@@ -227,47 +310,54 @@
       }
     }
 
-    function addWave() { waves.push({ flag: false, ambush: 'none', zombies: ['mummy'] }); renderWaves(); updateJSON(); }
-    function removeWave(i) { waves.splice(i, 1); renderWaves(); updateJSON(); }
-    function toggleFlag(i) { waves[i].flag = !waves[i].flag; renderWaves(); updateJSON(); }
-    function setAmbush(i, val) { waves[i].ambush = val; updateJSON(); }
-    function addZ(i) {
-      const z = document.getElementById('custom-wave-z').value.trim() || 'mummy';
-      waves[i].zombies.push(z);
-      renderWaves();
-      updateJSON();
+    function renderWaveZombieChips() {
+      const box = document.getElementById('wave-zombie-chips');
+      box.innerHTML = '';
+      zombieList.forEach(z => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = z;
+        btn.className = `px-2.5 py-1 rounded text-[11px] font-mono border ${selectedWaveZombie === z ? 'bg-rose-600 text-white border-rose-400 font-bold' : 'bg-slate-900 border-slate-700 text-slate-300'}`;
+        btn.onclick = () => { selectedWaveZombie = z; renderWaveZombieChips(); };
+        box.appendChild(btn);
+      });
     }
+
+    function addWave() { waves.push({ flag: false, ambush: 'none', zombies: [selectedWaveZombie] }); renderWaves(); updateJSON(); }
+    function removeWave(i) { waves.splice(i, 1); renderWaves(); updateJSON(); }
+    function toggleFlag(i) { waves.at(i).flag = !waves.at(i).flag; renderWaves(); updateJSON(); }
+    function setAmbush(i, val) { waves.at(i).ambush = val; updateJSON(); }
+    function addZ(i) { waves.at(i).zombies.push(selectedWaveZombie); renderWaves(); updateJSON(); }
 
     function renderWaves() {
       const list = document.getElementById('waves-list');
       list.innerHTML = '';
       waves.forEach((w, i) => {
         const row = document.createElement('div');
-        row.className = 'bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2';
+        row.className = 'bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2';
         row.innerHTML = `
-          <div class="text-xs">
-            <span class="font-bold ${w.flag ? 'text-rose-400' : 'text-emerald-400'}">Wave ${i + 1} ${w.flag ? '🚩' : ''}:</span>
-            <span class="text-slate-300 ml-1">${w.zombies.join(', ') || '(Empty)'}</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <select onchange="setAmbush(${i}, this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-amber-300">
+          <div class="text-xs"><span class="font-bold ${w.flag ? 'text-rose-400' : 'text-emerald-400'}">W${i + 1}${w.flag ? '🚩' : ''}:</span> <span class="text-slate-300">${w.zombies.join(', ') || '(Empty)'}</span></div>
+          <div class="flex flex-wrap items-center gap-1">
+            <select onchange="setAmbush(${i}, this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[11px] text-amber-300">
               <option value="none" ${w.ambush==='none'?'selected':''}>No Ambush</option>
               <option value="sandstorm" ${w.ambush==='sandstorm'?'selected':''}>🌪️ Sandstorm</option>
-              <option value="raiding" ${w.ambush==='raiding'?'selected':''}>🏴‍☠️ Pirate Raid</option>
-              <option value="bots" ${w.ambush==='bots'?'selected':''}>🤖 Bot Swarm</option>
-              <option value="dino" ${w.ambush==='dino'?'selected':''}>🦖 Dino Spawn</option>
+              <option value="raiding" ${w.ambush==='raiding'?'selected':''}>🏴‍☠️ Raid</option>
+              <option value="bots" ${w.ambush==='bots'?'selected':''}>🤖 Bots</option>
+              <option value="dino" ${w.ambush==='dino'?'selected':''}>🦖 Dino</option>
             </select>
-            <button onclick="addZ(${i})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] px-2.5 py-1 rounded">+ Add Typed Zombie</button>
+            <button onclick="addZ(${i})" class="bg-emerald-700 text-white text-[11px] px-2 py-1 rounded">+ Add (${selectedWaveZombie})</button>
             <button onclick="toggleFlag(${i})" class="bg-slate-800 text-[11px] px-2 py-1 rounded border border-slate-700">🚩</button>
-            <button onclick="waves[${i}].zombies=[];renderWaves();updateJSON();" class="bg-slate-800 text-[11px] px-2 py-1 rounded border border-slate-700">Clear</button>
+            <button onclick="waves.at(${i}).zombies=[];renderWaves();updateJSON();" class="bg-slate-800 text-[11px] px-2 py-1 rounded border border-slate-700">Clear</button>
             <button onclick="removeWave(${i})" class="text-rose-400 text-xs px-1">🗑️</button>
           </div>`;
         list.appendChild(row);
       });
-    }    function buildLevelData() {
+    }
+        function buildLevelData() {
       const initZ = [], initP = [], initG = [], protectP = [], moldTiles = [];
       Object.entries(board).forEach(([coord, c]) => {
-        const [GridX, GridY] = coord.split(',').map(Number);
+        const parts = coord.split(',').map(Number);
+        const GridX = parts.at(0), GridY = parts.at(1);
         if (c.zombie) initZ.push({ GridX, GridY, TypeName: c.zombie });
         if (c.plant) initP.push({ GridX, GridY, TypeName: c.plant, Level: 1 });
         if (c.protect) protectP.push({ GridX, GridY, TypeName: c.protect });
@@ -275,34 +365,34 @@
         if (c.mold) moldTiles.push({ GridX, GridY });
       });
 
-      const modules = [
-        "RTID(ZombiesDeadWinCon@LevelModules)",
-        "RTID(DefaultZombieWinCondition@LevelModules)",
-        "RTID(WaveManagerProps@CurrentLevel)"
-      ];
+      const stage = document.getElementById('l-stage').value;
+      const modules = ["RTID(ZombiesDeadWinCon@LevelModules)", "RTID(DefaultZombieWinCondition@LevelModules)", "RTID(WaveManagerProps@CurrentLevel)"];
       const objs = [];
 
-      const mode = document.getElementById('l-mode').value;
-      const pList = document.getElementById('l-plants-list').value.split(',').map(s => s.trim()).filter(Boolean);
-      const bList = document.getElementById('l-banned').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (document.getElementById('l-mowers').value === 'on') {
+        const mowerMap = { EgyptStage:'EgyptMowers', PirateStage:'PirateMowers', WestStage:'WestMowers', FutureStage:'FutureMowers', DarkStage:'DarkMowers', BeachStage:'BeachMowers', IceageStage:'IceageMowers', LostCityStage:'LostCityMowers', EightiesStage:'EightiesMowers', DinoStage:'DinoMowers', ModernStage:'ModernMowers' };
+        modules.push(`RTID(${mowerMap[stage] || 'EgyptMowers'}@LevelModules)`);
+      }
 
+      if (document.getElementById('l-skysun').value === 'on') {
+        modules.push("RTID(DefaultSunDropper@LevelModules)");
+      }
+
+      const mode = document.getElementById('l-mode').value;
+      const startPF = Number(document.getElementById('l-pf').value);
       if (mode === 'conveyor') {
         modules.push("RTID(ConveyorBelt@CurrentLevel)");
-        objs.push({
-          aliases: ["ConveyorBelt"],
-          objclass: "ConveyorSeedBankProperties",
-          objdata: { InitialPlantList: (pList.length ? pList : ['peashooter']).map(p => ({ PlantType: p, Weight: 100 })) }
-        });
+        objs.push({ aliases: ["ConveyorBelt"], objclass: "ConveyorSeedBankProperties", objdata: { InitialPlantList: (presetPlants.length ? presetPlants : ['peashooter']).map(p => ({ PlantType: p, Weight: 100 })) } });
       } else {
         if (mode === 'laststand') {
           modules.push("RTID(LastStand@CurrentLevel)");
-          objs.push({ aliases: ["LastStand"], objclass: "LastStandMinigameProperties", objdata: { StartingSun: Number(document.getElementById('l-sun').value), StartingPlantfood: 0 } });
+          objs.push({ aliases: ["LastStand"], objclass: "LastStandMinigameProperties", objdata: { StartingSun: Number(document.getElementById('l-sun').value), StartingPlantfood: startPF } });
         }
-        if (mode === 'preset' || pList.length || bList.length) {
+        if (mode === 'preset' || presetPlants.length || bannedPlants.length) {
           modules.push("RTID(SeedBank@CurrentLevel)");
-          const sb = { SelectionMethod: (mode === 'preset' || pList.length) ? "preset" : "chooser" };
-          if (pList.length) sb.PresetPlantList = pList.map(p => ({ PlantType: p, Level: -1 }));
-          if (bList.length) sb.PlantExcludeList = bList;
+          const sb = { SelectionMethod: (mode === 'preset' || presetPlants.length) ? "preset" : "chooser" };
+          if (presetPlants.length) sb.PresetPlantList = presetPlants.map(p => ({ PlantType: p, Level: -1 }));
+          if (bannedPlants.length) sb.PlantExcludeList = bannedPlants;
           objs.push({ aliases: ["SeedBank"], objclass: "SeedBankProperties", objdata: sb });
         }
       }
@@ -312,7 +402,8 @@
       if (initG.length) { modules.push("RTID(InitialGridItems@CurrentLevel)"); objs.push({ aliases: ["InitialGridItems"], objclass: "InitialGridItemProperties", objdata: { InitialGridItemPlacements: initG } }); }
       if (protectP.length) { modules.push("RTID(ProtectPlants@CurrentLevel)"); objs.push({ aliases: ["ProtectPlants"], objclass: "ProtectThePlantChallengeProperties", objdata: { MustProtectCount: protectP.length, Plants: protectP } }); }
       if (moldTiles.length) { modules.push("RTID(MoldColonies@CurrentLevel)"); objs.push({ aliases: ["MoldColonies"], objclass: "UnplantableTilesProperties", objdata: { UnplantableTiles: moldTiles } }); }
-            const maxLost = Number(document.getElementById('c-max-lost').value);
+
+      const maxLost = Number(document.getElementById('c-max-lost').value);
       const prodSun = Number(document.getElementById('c-prod-sun').value);
       const maxSun = Number(document.getElementById('c-max-sun').value);
       const starChallenges = [];
@@ -330,20 +421,19 @@
       const cartParts = document.getElementById('g-carts').value.split(',').map(s => Number(s.trim()));
       if (cartParts.length === 3 && cartParts.every(n => !isNaN(n))) {
         modules.push("RTID(Railcarts@CurrentLevel)");
-        objs.push({ aliases: ["Railcarts"], objclass: "RailcartProperties", objdata: { RailcartType: "railcart_cowboy", Railcarts: [{ Column: cartParts[0], Row: cartParts[1] }], Rails: [{ Column: cartParts[0], RowStart: cartParts[1], RowEnd: cartParts[2] }] } });
+        objs.push({ aliases: ["Railcarts"], objclass: "RailcartProperties", objdata: { RailcartType: "railcart_cowboy", Railcarts: [{ Column: cartParts.at(0), Row: cartParts.at(1) }], Rails: [{ Column: cartParts.at(0), RowStart: cartParts.at(1), RowEnd: cartParts.at(2) }] } });
       }
       const tideCol = Number(document.getElementById('g-tide').value);
       if (tideCol > 0) { modules.push("RTID(TideProps@CurrentLevel)"); objs.push({ aliases: ["TideProps"], objclass: "TideProperties", objdata: { StartingWaveLocation: tideCol } }); }
+      const windRow = Number(document.getElementById('g-wind').value);
+      if (windRow >= 0) { modules.push("RTID(FrostWind@CurrentLevel)"); objs.push({ aliases: ["FrostWind"], objclass: "FrostWindModuleProperties", objdata: { Winds: [{ Row: windRow, Direction: "left" }] } }); }
+      const jam = document.getElementById('g-jam').value;
+      if (jam !== 'none') { modules.push("RTID(JamProps@CurrentLevel)"); objs.push({ aliases: ["JamProps"], objclass: "EightiesJamModuleProperties", objdata: { InitialJam: jam } }); }
 
-      const waveRefs = [];
-      const waveObjs = [];
+      const waveRefs = [], waveObjs = [];
       waves.forEach((w, i) => {
         const wEvents = [`RTID(Wave${i + 1}@CurrentLevel)`];
-        waveObjs.push({
-          aliases: [`Wave${i + 1}`],
-          objclass: "SpawnZombiesJitteredWaveActionProps",
-          objdata: { Zombies: w.zombies.map(z => ({ Type: `RTID(${z}@ZombieTypes)` })) }
-        });
+        waveObjs.push({ aliases: [`Wave${i + 1}`], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: w.zombies.map(z => ({ Type: `RTID(${z}@ZombieTypes)` })) } });
         if (w.ambush !== 'none') {
           const ambAlias = `Ambush${i + 1}`;
           wEvents.push(`RTID(${ambAlias}@CurrentLevel)`);
@@ -355,83 +445,164 @@
         waveRefs.push(wEvents);
       });
 
-      const rawText = document.getElementById('raw-module').value.trim();
-      if (rawText) {
-        try {
-          const customObj = JSON.parse(rawText);
-          if (customObj.aliases && customObj.aliases[0]) modules.push(`RTID(${customObj.aliases[0]}@CurrentLevel)`);
-          objs.push(customObj);
-        } catch (e) {}
-      }
+      const defData = {
+        Name: document.getElementById('l-name').value || "Custom Level",
+        StartingSun: Number(document.getElementById('l-sun').value),
+        StageModule: `RTID(${stage}@LevelModules)`,
+        Modules: modules
+      };
+      if (startPF > 0) defData.StartingPlantfood = startPF;
+      if (rewardPlant) { defData.FirstRewardType = "plant"; defData.FirstRewardParam = rewardPlant; }
 
       return {
         version: 1,
         objects: [
-          {
-            objclass: "LevelDefinition",
-            objdata: {
-              Name: document.getElementById('l-name').value || "Custom Level",
-              StartingSun: Number(document.getElementById('l-sun').value),
-              StageModule: `RTID(${document.getElementById('l-stage').value}@LevelModules)`,
-              Modules: modules
-            }
-          },
+          { objclass: "LevelDefinition", objdata: defData },
           ...objs,
-          {
-            aliases: ["WaveManagerProps"],
-            objclass: "WaveManagerProperties",
-            objdata: { FlagWaveInterval: 10, WaveCount: waves.length, FirstWaveDelay: Number(document.getElementById('l-delay').value), Waves: waveRefs }
-          },
+          { aliases: ["WaveManagerProps"], objclass: "WaveManagerProperties", objdata: { FlagWaveInterval: 10, WaveCount: waves.length, FirstWaveDelay: Number(document.getElementById('l-delay').value), Waves: waveRefs } },
           ...waveObjs
         ]
       };
     }
 
     function updateJSON() { document.getElementById('json-out').textContent = JSON.stringify(buildLevelData(), null, 2); }
+        class RtonReader {
+      constructor(buf) { this.u8 = new Uint8Array(buf); this.dv = new DataView(buf); this.pos = 0; this.s0 = []; this.s1 = []; }
+      u8r() { return this.u8.at(this.pos++); }
+      i8r() { return this.dv.getInt8(this.pos++); }
+      i16r() { const v = this.dv.getInt16(this.pos, true); this.pos += 2; return v; }
+      u16r() { const v = this.dv.getUint16(this.pos, true); this.pos += 2; return v; }
+      i32r() { const v = this.dv.getInt32(this.pos, true); this.pos += 4; return v; }
+      u32r() { const v = this.dv.getUint32(this.pos, true); this.pos += 4; return v; }
+      f32r() { const v = this.dv.getFloat32(this.pos, true); this.pos += 4; return Math.round(v * 100000) / 100000; }
+      f64r() { const v = this.dv.getFloat64(this.pos, true); this.pos += 8; return v; }
+      i64r() { const v = Number(this.dv.getBigInt64(this.pos, true)); this.pos += 8; return v; }
+      u64r() { const v = Number(this.dv.getBigUint64(this.pos, true)); this.pos += 8; return v; }
+      varInt() { let res = 0, shift = 0, b; do { b = this.u8r(); res |= (b & 0x7f) << shift; shift += 7; } while (b & 0x80); return res >>> 0; }
+      zigZag() { const n = this.varInt(); return (n >>> 1) ^ -(n & 1); }
+      str(len) { const s = td.decode(this.u8.subarray(this.pos, this.pos + len)); this.pos += len; return s; }
+      readVal(tag) {
+        if (tag === undefined) tag = this.u8r();
+        switch (tag) {
+          case 0x00: return false; case 0x01: return true; case 0x02: return null; case 0x08: return this.i8r();
+          case 0x09: case 0x0b: case 0x11: case 0x13: case 0x21: case 0x23: case 0x27: case 0x41: case 0x43: case 0x47: return 0;
+          case 0x0a: return this.u8r(); case 0x10: return this.i16r(); case 0x12: return this.u16r();
+          case 0x20: return this.i32r(); case 0x22: return this.f32r(); case 0x24: return this.varInt();
+          case 0x25: return this.zigZag(); case 0x26: return this.u32r(); case 0x28: return this.varInt();
+          case 0x40: return this.i64r(); case 0x42: return this.f64r(); case 0x44: return this.varInt();
+          case 0x45: return this.zigZag(); case 0x46: return this.u64r(); case 0x48: return this.varInt();
+          case 0x81: return this.str(this.varInt()); case 0x82: { this.varInt(); return this.str(this.varInt()); }
+          case 0x83: {
+            const sub = this.u8r();
+            if (sub === 0x00) return "RTID(0)";
+            if (sub === 0x02) { this.varInt(); const p1 = this.str(this.varInt()); const u1 = this.varInt(), u2 = this.varInt(), h = this.u32r().toString(16).padStart(8,'0'); return `RTID(${u2}.${u1}.${h}@${p1})`; }
+            if (sub === 0x03) { this.varInt(); const p1 = this.str(this.varInt()); this.varInt(); const p2 = this.str(this.varInt()); return `RTID(${p2}@${p1})`; }
+            return null;
+          }
+          case 0x84: return "RTID(0)"; case 0x85: return this.readObj(); case 0x86: return this.readArr();
+          case 0x90: { const s = this.str(this.varInt()); this.s0.push(s); return s; } case 0x91: return this.s0.at(this.varInt());
+          case 0x92: { this.varInt(); const s = this.str(this.varInt()); this.s1.push(s); return s; } case 0x93: return this.s1.at(this.varInt());
+          default: throw new Error("Unsupported RTON tag: 0x" + tag.toString(16));
+        }
+      }
+      readArr() { if (this.u8r() !== 0xfd) throw new Error("Expected 0xFD"); const len = this.varInt(), arr = []; for (let i = 0; i < len; i++) arr.push(this.readVal()); if (this.u8r() !== 0xfe) throw new Error("Expected 0xFE"); return arr; }
+      readObj() { const obj = {}; while (true) { const kTag = this.u8r(); if (kTag === 0xff) break; const key = this.readVal(kTag); obj[key] = this.readVal(); } return obj; }
+      decode() { if (this.str(4) !== "RTON") throw new Error("Not a valid RTON file"); this.u32r(); return this.readObj(); }
+    }
 
-    function importLevelJSON(event) {
-      const file = event.target.files[0];
+    class RtonWriter {
+      constructor() { this.chunks = []; this.s2 = new Map(); }
+      b(v) { this.chunks.push(v & 0xff); }
+      bytes(arr) { arr.forEach(byte => this.chunks.push(byte)); }
+      varInt(n) { n = n >>> 0; while (n >= 0x80) { this.b((n & 0x7f) | 0x80); n >>>= 7; } this.b(n); }
+      writeStr(s) {
+        const enc = te.encode(s);
+        if (this.s2.has(s)) { this.b(0x93); this.varInt(this.s2.get(s)); }
+        else { this.s2.set(s, this.s2.size); this.b(0x92); this.varInt(s.length); this.varInt(enc.length); this.bytes(enc); }
+      }
+      writeVal(v) {
+        if (v === null || v === undefined) { this.b(0x02); return; }
+        if (typeof v === 'boolean') { this.b(v ? 0x01 : 0x00); return; }
+        if (typeof v === 'number') {
+          if (Number.isInteger(v)) {
+            if (v === 0) { this.b(0x21); return; }
+            const ab = new ArrayBuffer(4); new DataView(ab).setInt32(0, v, true); this.b(0x20); this.bytes(new Uint8Array(ab));
+          } else {
+            const ab = new ArrayBuffer(8); new DataView(ab).setFloat64(0, v, true); this.b(0x42); this.bytes(new Uint8Array(ab));
+          }
+          return;
+        }
+        if (typeof v === 'string') {
+          const m = v.match(/^RTID\(([^@]+)@([^)]+)\)$/);
+          if (m) {
+            const [, target, sheet] = m;
+            const pSheet = te.encode(sheet), pTarget = te.encode(target);
+            this.b(0x83); this.b(0x03);
+            this.varInt(sheet.length); this.varInt(pSheet.length); this.bytes(pSheet);
+            this.varInt(target.length); this.varInt(pTarget.length); this.bytes(pTarget);
+            return;
+          }
+          this.writeStr(v); return;
+        }
+        if (Array.isArray(v)) { this.b(0x86); this.b(0xfd); this.varInt(v.length); v.forEach(item => this.writeVal(item)); this.b(0xfe); return; }
+        if (typeof v === 'object') { this.b(0x85); this.writeObj(v); }
+      }
+      writeObj(obj) { Object.entries(obj).forEach(([k, v]) => { this.writeStr(k); this.writeVal(v); }); this.b(0xff); }
+      encode(rootObj) { this.bytes(te.encode("RTON")); this.bytes([0x01, 0x00, 0x00, 0x00]); this.writeObj(rootObj); this.bytes(te.encode("DONE")); return new Uint8Array(this.chunks); }
+    }
+
+    function downloadLevel(format = 'rton') {
+      const baseName = (document.getElementById('l-name').value || 'custom_level').toLowerCase().replace(/\s+/g, '_');
+      const data = buildLevelData();
+      let blob, filename;
+      if (format === 'json') {
+        blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        filename = `${baseName}.json`;
+      } else {
+        blob = new Blob([new RtonWriter().encode(data)], { type: 'application/octet-stream' });
+        filename = `${baseName}.rton`;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importLevelFile(event) {
+      const file = event.target.files.item(0);
       if (!file) return;
+      const isRton = file.name.toLowerCase().endsWith('.rton');
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.objects)) return alert("Invalid Level JSON.");
+          const parsed = isRton ? new RtonReader(e.target.result).decode() : JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.objects)) return alert("Invalid Level File");
           board = {};
           const def = parsed.objects.find(o => o.objclass === "LevelDefinition")?.objdata;
           if (def) {
             if (def.Name) document.getElementById('l-name').value = def.Name;
             if (def.StartingSun !== undefined) document.getElementById('l-sun').value = def.StartingSun;
+            if (def.FirstRewardType === "plant" && def.FirstRewardParam) rewardPlant = def.FirstRewardParam;
           }
           parsed.objects.find(o => o.objclass === "InitialZombieProperties")?.objdata?.InitialZombiePlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), zombie: p.TypeName }; });
           parsed.objects.find(o => o.objclass === "InitialPlantProperties")?.objdata?.InitialPlantPlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), plant: p.TypeName }; });
           parsed.objects.find(o => o.objclass === "InitialGridItemProperties")?.objdata?.InitialGridItemPlacements?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), grid: p.TypeName }; });
           parsed.objects.find(o => o.objclass === "ProtectThePlantChallengeProperties")?.objdata?.Plants?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), protect: p.TypeName }; });
           parsed.objects.find(o => o.objclass === "UnplantableTilesProperties")?.objdata?.UnplantableTiles?.forEach(p => { board[`${p.GridX},${p.GridY}`] = { ...(board[`${p.GridX},${p.GridY}`]||{}), mold: true }; });
-          renderGrid();
-          updateJSON();
-          alert("Level imported!");
-        } catch (err) { alert("Error parsing JSON."); }
+          renderPlants(); renderGrid(); updateJSON(); alert(`Loaded ${file.name}!`);
+        } catch (err) { alert("Import error: " + err.message); }
       };
-      reader.readAsText(file);
+      if (isRton) reader.readAsArrayBuffer(file);
+      else reader.readAsText(file);
     }
 
-    function downloadLevelJSON() {
-      const name = (document.getElementById('l-name').value || 'custom_level').toLowerCase().replace(/\s+/g, '_');
-      const blob = new Blob([JSON.stringify(buildLevelData(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${name}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
+    renderPlants();
     renderGrid();
+    renderWaveZombieChips();
     renderWaves();
     updateJSON();
   </script>
 </body>
 </html>
 
-    
+  
